@@ -1,0 +1,281 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>هروب القاعة</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@500;700&display=swap">
+<style>
+/* Layout: one narrow column, phone-first. HUD on top, three key slots, then the current room as a single card. Dark-first, single look. */
+:root{
+  --bg:#0C2B33; --panel:#123A45; --panel-2:#174553; --line:#2D5F6D;
+  --fg:#F3F0E8; --muted:#A9C3C9; --gold:#F2B544; --gold-ink:#2A1C00;
+  --ok:#6FD3A0; --bad:#FF9A8B;
+  --font-body:'IBM Plex Sans Arabic',system-ui,sans-serif;
+  --font-display:'Reem Kufi','IBM Plex Sans Arabic',system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{
+  background:var(--bg); color:var(--fg); font-family:var(--font-body); font-size:17px; line-height:1.7;
+  padding-block:20px 40px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+.wrap{max-width:640px;margin-inline:auto;display:flex;flex-direction:column;gap:18px}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{display:flex;flex-direction:column;line-height:1.2}
+.brand small{color:var(--muted);font-size:13px;letter-spacing:.04em}
+.brand b{font-family:var(--font-display);font-size:26px;font-weight:700}
+.meta{display:flex;gap:14px;align-items:center;font-variant-numeric:tabular-nums}
+#clock{font-weight:600;color:var(--muted)}
+#stars{color:var(--gold);letter-spacing:2px;font-size:20px}
+.keys{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.keys li{background:var(--panel);border:1px dashed var(--line);border-radius:12px;padding:10px 8px;text-align:center;display:flex;flex-direction:column;gap:2px;min-width:0}
+.keys li span{font-size:13px;color:var(--muted)}
+.keys li b{font-family:var(--font-display);font-size:34px;line-height:1.1;color:var(--muted)}
+.keys li.got{border-style:solid;border-color:var(--gold);background:var(--panel-2)}
+.keys li.got b{color:var(--gold)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px 20px;display:flex;flex-direction:column;gap:16px}
+.tag{align-self:flex-start;font-size:13px;font-weight:600;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:2px 12px}
+h1,h2{font-family:var(--font-display);margin:0;line-height:1.3;text-wrap:balance}
+h1{font-size:36px}
+h2{font-size:28px}
+p{margin:0}
+.muted{color:var(--muted)}
+.clues{display:flex;flex-direction:column;gap:10px}
+.clue{background:var(--bg);border-radius:12px;padding:12px 14px;border-inline-start:3px solid var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:14px;background:var(--bg);border-radius:999px;padding:3px 12px;color:var(--muted)}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.btn{background:var(--gold);color:var(--gold-ink);border:0;border-radius:12px;padding:12px 22px;font-weight:700;min-height:48px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line);font-weight:500}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.opt{text-align:start;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px;min-height:48px;line-height:1.6}
+.opt:hover{border-color:var(--gold)}
+.floors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.floors .opt{text-align:center;font-family:var(--font-display);font-size:24px}
+.pairs{display:flex;flex-direction:column;gap:14px}
+.pair{display:flex;flex-direction:column;gap:6px;background:var(--bg);border-radius:12px;padding:12px 14px;border-inline-start:3px solid var(--line)}
+.pair.right{border-inline-start-color:var(--ok)}
+.pair.wrong{border-inline-start-color:var(--bad)}
+.pair label{font-weight:700;color:var(--gold)}
+.pair .q{color:var(--muted);font-size:15px}
+select{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:48px;line-height:1.5}
+select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.msg{min-height:1.7em;font-weight:500}
+.msg.bad{color:var(--bad)}
+.msg.ok{color:var(--ok)}
+.hint{background:var(--bg);border-radius:12px;padding:12px 14px;color:var(--muted)}
+.codebox{width:100%;text-align:center;font-family:var(--font-display);font-size:44px;letter-spacing:.3em;padding:10px;background:var(--bg);color:var(--fg);border:2px solid var(--line);border-radius:14px}
+.codebox:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(6px)}75%{transform:translateX(-6px)}}
+.big{font-family:var(--font-display);font-size:72px;line-height:1;color:var(--gold);text-align:center}
+.skills{display:grid;gap:8px}
+.skills div{background:var(--bg);border-radius:10px;padding:8px 14px}
+.skills b{color:var(--ok)}
+@media (prefers-reduced-motion:reduce){.shake{animation:none}}
+</style>
+
+<div class="wrap">
+  <header class="hud">
+    <div class="brand"><small>جامعة سطام</small><b>هروب القاعة</b></div>
+    <div class="meta"><span id="clock" aria-label="الوقت">00:00</span><span id="stars" aria-label="النجوم المتبقية">★★★</span></div>
+  </header>
+  <ol class="keys" id="keys"></ol>
+  <main id="stage" aria-live="polite"></main>
+</div>
+
+<script>
+(function(){
+  var AR='٠١٢٣٤٥٦٧٨٩';
+  function ar(n){return String(n).replace(/\d/g,function(d){return AR[d]});}
+  function norm(s){return String(s).replace(/[٠-٩]/g,function(d){return AR.indexOf(d)}).replace(/\D/g,'');}
+
+  var CODE=[2,1,4];
+
+  /* التحدي ٢: أساليب SCAMPER مطبّقة على "الجدول الدراسي الورقي". a = رقم الفكرة الصحيحة في القائمة */
+  var SC_IDEAS=[
+    'بدل أن يبحث الطالب عن القاعة، ترسل له القاعة إشعارًا في التطبيق حين يقترب منها',
+    'نأخذ فكرة الـ GPS في الطرق ونكيّفها لتعمل داخل المبنى',
+    'نبدّل رقم القاعة المكتوب في الجدول بزر «دلّني» يفتح مسار الوصول',
+    'نجمع الجدول وخريطة المبنى في شاشة واحدة، وبجانب كل مقرر مساره'
+  ];
+  var SC=[
+    {k:'استبدل',q:'غيّر عنصرًا بعنصر آخر',a:2},
+    {k:'ادمج',q:'اجمع شيئين في شيء واحد',a:3},
+    {k:'كيّف',q:'استعر فكرة ناجحة من مجال آخر',a:1},
+    {k:'اعكس',q:'اقلب الاتجاه أو الأدوار',a:0}
+  ];
+
+  /* التحدي ٣: قبعات التفكير الست على فكرة "خريطة QR". */
+  var HAT_ST=[
+    'قد لا تعمل في الأماكن التي تضعف فيها الإنترنت',
+    'ماذا لو أضفنا إليها إرشادًا صوتيًا يخدم ضعاف البصر؟',
+    'توفر وقت الطالب وتقلل التأخر عن المحاضرات',
+    'الخريطة تعرض أرقام القاعات ومداخل المبنى'
+  ];
+  var HATS=[
+    {k:'القبعة البيضاء',q:'تسأل: ما الحقائق؟',a:3},
+    {k:'القبعة السوداء',q:'تسأل: ما المخاطر؟',a:0},
+    {k:'القبعة الصفراء',q:'تسأل: ما الفوائد؟',a:2},
+    {k:'القبعة الخضراء',q:'تسأل: ما الأفكار الجديدة؟',a:1}
+  ];
+
+  var S,timer;
+  function fresh(){return {screen:'start',digits:[null,null,null],hints:0,hintShown:{},start:null,end:null,m2:{},m3:{},res2:null,res3:null};}
+  S=fresh();
+
+  function stars(){var n=Math.max(0,3-S.hints);return '★★★'.slice(0,n)+'☆☆☆'.slice(0,3-n);}
+  function clock(){
+    var el=document.getElementById('clock');if(!el)return;
+    var end=S.end||Date.now();var s=S.start?Math.floor((end-S.start)/1000):0;
+    el.textContent=ar(String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'));
+  }
+  function hud(){
+    document.getElementById('stars').textContent=stars();
+    var names=['التحليل','الابتكار','العصف الذهني'];
+    document.getElementById('keys').innerHTML=S.digits.map(function(d,i){
+      return '<li class="'+(d!==null?'got':'')+'"><span>مفتاح '+names[i]+'</span><b>'+(d!==null?ar(d):'؟')+'</b></li>';
+    }).join('');
+    clock();
+  }
+  function hintBtn(room){
+    if(S.hintShown[room])return '';
+    return '<button class="btn ghost" data-act="hint" data-room="'+room+'">تلميح (يخسرك نجمة)</button>';
+  }
+  function hintText(room,txt){return S.hintShown[room]?'<div class="hint">'+txt+'</div>':'';}
+
+  /* صفوف مطابقة: عنوان + وصف + قائمة اختيار */
+  function pairs(grp,rows,list,vals,res){
+    return '<div class="pairs">'+rows.map(function(r,i){
+      var st=res?(res[i]?' right':' wrong'):'';
+      return '<div class="pair'+st+'"><label for="'+grp+i+'">'+r.k+'</label><span class="q">'+r.q+'</span>'+
+        '<select id="'+grp+i+'" data-grp="'+grp+'" data-k="'+i+'"><option value="">اختر…</option>'+
+        list.map(function(t,j){return '<option value="'+j+'"'+(vals[i]===String(j)?' selected':'')+'>'+t+'</option>';}).join('')+
+        '</select></div>';
+    }).join('')+'</div>';
+  }
+  function allSet(vals){return [0,1,2,3].every(function(i){return vals[i]!==undefined&&vals[i]!=='';});}
+
+  function view(){
+    var h='';
+    if(S.screen==='start'){
+      h='<section class="card"><span class="tag">أول يوم دراسي</span><h1>وين قاعتي؟</h1>'+
+        '<p>المحاضرة تبدأ بعد دقائق، وما عندك أي فكرة عن مكان قاعتك. اجمع ثلاثة مفاتيح من ثلاثة تحديات، ثم ركّبها لتفتح رمز القاعة.</p>'+
+        '<div class="chips"><span class="chip">تحليل</span><span class="chip">ابتكار</span><span class="chip">عصف ذهني</span></div>'+
+        '<p class="muted">لكل تلميح تخسر نجمة. حاول تنهي اللعبة بثلاث نجوم.</p>'+
+        '<button class="btn" data-act="begin">ابدأ</button></section>';
+    }
+    else if(S.screen==='r1'){
+      h='<section class="card"><span class="tag">التحدي ١ · التحليل</span><h2>لوحة المدخل</h2>'+
+        '<p>وقفت عند بوابة مبنى الكلية. اقرأ المعلومات التي بين يديك، ثم استبعد الاحتمالات الخاطئة.</p>'+
+        '<div class="clues">'+
+        '<div class="clue">المبنى فيه ثلاثة طوابق: ١ و٢ و٣.</div>'+
+        '<div class="clue">رسالة من الدكتور: «القاعة ليست في الطابق الأول، فهو للمختبرات».</div>'+
+        '<div class="clue">رسالة من زميل: «لا تصعد لآخر طابق، فهو للمكاتب الإدارية».</div></div>'+
+        '<p><b>في أي طابق قاعتك؟</b></p>'+
+        '<div class="floors">'+[1,2,3].map(function(n){return '<button class="opt" data-act="floor" data-n="'+n+'">'+ar(n)+'</button>';}).join('')+'</div>'+
+        '<p class="msg" id="msg"></p>'+hintText('r1','ابدأ بشطب الطوابق الممنوعة واحدًا واحدًا، وانظر ماذا يبقى.')+
+        '<div class="row">'+hintBtn('r1')+'</div></section>';
+    }
+    else if(S.screen==='r2'){
+      h='<section class="card"><span class="tag">التحدي ٢ · الابتكار</span><h2>أساليب الابتكار</h2>'+
+        '<p>يظهر <b>جدول الطالب</b> في حسابه على موقع الجامعة وتطبيقها، لكنه يذكر رقم القاعة فقط ولا يدلّ على طريقها. طبّق كل أسلوب على هذا الجدول، بمطابقته مع الفكرة التي تنتج عنه.</p>'+
+        pairs('sc',SC,SC_IDEAS,S.m2,S.res2)+
+        '<p class="msg '+(S.res2?'bad':'')+'" id="msg">'+(S.res2?('صحيح '+ar(S.res2.filter(Boolean).length)+' من ٤. عدّل الخاطئ (بالأحمر) وجرّب مرة أخرى.'):'')+'</p>'+
+        hintText('r2','استبدل: تغيّر عنصرًا بآخر. ادمج: تجمع شيئين. كيّف: تستعير فكرة من مجال آخر. اعكس: تقلب الاتجاه.')+
+        '<div class="row"><button class="btn" data-act="check2"'+(allSet(S.m2)?'':' disabled')+'>تحقق</button>'+hintBtn('r2')+'</div></section>';
+    }
+    else if(S.screen==='r2done'){
+      h='<section class="card"><span class="tag">أحسنت</span><h2>الابتكار له طرق</h2>'+
+        '<p>الابتكار ليس إلهامًا مفاجئًا. أحيانًا يكفي أن تسأل: ماذا لو استبدلنا؟ دمجنا؟ استعرنا؟ عكسنا؟ حصلت على المفتاح الثاني.</p>'+
+        '<div class="row"><button class="btn" data-act="next">التالي</button></div></section>';
+    }
+    else if(S.screen==='r3'){
+      h='<section class="card"><span class="tag">التحدي ٣ · العصف الذهني</span><h2>قبعات التفكير</h2>'+
+        '<p>اقترح فريقك فكرة <b>خريطة تفاعلية برمز QR</b> عند مداخل المبنى. في جلسة العصف الذهني، كل عضو يفكر من زاوية واحدة. طابق كل قبعة مع الملاحظة التي تناسبها.</p>'+
+        pairs('ht',HATS,HAT_ST,S.m3,S.res3)+
+        '<p class="msg '+(S.res3?'bad':'')+'" id="msg">'+(S.res3?('صحيح '+ar(S.res3.filter(Boolean).length)+' من ٤. عدّل الخاطئ (بالأحمر) وجرّب مرة أخرى.'):'')+'</p>'+
+        hintText('r3','الأبيض يسأل عن الحقائق، الأسود عن المخاطر، الأصفر عن الفوائد، الأخضر عن الأفكار الجديدة.')+
+        '<div class="row"><button class="btn" data-act="check3"'+(allSet(S.m3)?'':' disabled')+'>تحقق</button>'+hintBtn('r3')+'</div></section>';
+    }
+    else if(S.screen==='r3done'){
+      h='<section class="card"><span class="tag">أحسنت</span><h2>أربع زوايا لفكرة واحدة</h2>'+
+        '<p>الجلسة الجيدة تفصل بين الحقائق والمخاطر والفوائد والأفكار الجديدة، فلا تقتل الفكرة قبل أن تنضج. حصلت على المفتاح الثالث.</p>'+
+        '<div class="row"><button class="btn" data-act="next">إلى باب القاعة</button></div></section>';
+    }
+    else if(S.screen==='door'){
+      h='<section class="card"><span class="tag">الباب الأخير</span><h2>ركّب الرمز</h2>'+
+        '<p>رمز القاعة من ثلاث خانات. ضع المفاتيح بالترتيب الذي جمعتها به: الطابق أولًا.</p>'+
+        '<input class="codebox" id="code" inputmode="numeric" autocomplete="off" maxlength="3" aria-label="رمز القاعة" placeholder="٠٠٠">'+
+        '<p class="msg bad" id="msg"></p>'+hintText('door','المفاتيح مكتوبة في الأعلى: التحليل ثم الابتكار ثم العصف الذهني.')+
+        '<div class="row"><button class="btn" data-act="open">افتح الباب</button>'+hintBtn('door')+'</div></section>';
+    }
+    else if(S.screen==='win'){
+      var s=Math.floor((S.end-S.start)/1000);
+      h='<section class="card"><div class="big">'+ar(CODE.join(''))+'</div><h2 style="text-align:center">وصلت قاعتك</h2>'+
+        '<p style="text-align:center" class="muted">الوقت '+ar(String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'))+' · '+stars()+'</p>'+
+        '<div class="skills"><div><b>✓</b> التحليل: استبعدت الاحتمالات الخاطئة.</div><div><b>✓</b> الابتكار: طبّقت أساليب SCAMPER على مشكلة حقيقية.</div><div><b>✓</b> العصف الذهني: فكّرت بقبعات متعددة.</div></div>'+
+        '<button class="btn" data-act="again">العب من جديد</button></section>';
+    }
+    document.getElementById('stage').innerHTML=h;
+    hud();
+  }
+
+  function msg(t,cls){var m=document.getElementById('msg');if(m){m.textContent=t;m.className='msg '+(cls||'bad');}}
+  function shake(){var c=document.querySelector('.card');if(c){c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');}}
+
+  /* حفظ الاختيارات وتفعيل زر التحقق دون إعادة رسم الصفحة */
+  document.addEventListener('change',function(e){
+    var s=e.target.closest('select[data-grp]');if(!s)return;
+    var g=s.getAttribute('data-grp'),k=s.getAttribute('data-k');
+    var m=g==='sc'?S.m2:S.m3;m[k]=s.value;
+    if(g==='sc')S.res2=null;else S.res3=null;
+    var b=document.querySelector('[data-act="check2"],[data-act="check3"]');
+    if(b)b.disabled=!allSet(m);
+    var p=s.closest('.pair');if(p)p.className='pair';
+  });
+
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('[data-act]');if(!b)return;
+    var a=b.getAttribute('data-act');
+    if(a==='begin'){S.start=Date.now();clearInterval(timer);timer=setInterval(clock,1000);S.screen='r1';view();}
+    else if(a==='hint'){S.hintShown[b.getAttribute('data-room')]=true;S.hints++;view();}
+    else if(a==='floor'){
+      if(b.getAttribute('data-n')==='2'){S.digits[0]=2;S.screen='r2';view();}
+      else{shake();msg('ليست هذه. راجع التلميحات واستبعد الطوابق الممنوعة.');}
+    }
+    else if(a==='check2'||a==='check3'){
+      var two=a==='check2',rows=two?SC:HATS,m=two?S.m2:S.m3;
+      var res=rows.map(function(r,i){return String(r.a)===m[i];});
+      var ok=res.every(Boolean);
+      if(ok){
+        if(two){S.digits[1]=1;S.screen='r2done';}else{S.digits[2]=4;S.screen='r3done';}
+      }else{
+        if(two)S.res2=res;else S.res3=res;
+        view();shake();
+        return;
+      }
+      view();
+    }
+    else if(a==='next'){
+      if(S.screen==='r2done'){S.screen='r3';}
+      else if(S.screen==='r3done'){S.screen='door';}
+      view();
+    }
+    else if(a==='open'){
+      var v=norm(document.getElementById('code').value);
+      if(v===CODE.join('')){S.end=Date.now();clearInterval(timer);S.screen='win';view();}
+      else{shake();msg('الرمز غير صحيح. تأكد من ترتيب المفاتيح.');}
+    }
+    else if(a==='again'){clearInterval(timer);S=fresh();view();}
+  });
+
+  view();
+})();
+</script>
+
+</body></html>
